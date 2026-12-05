@@ -120,6 +120,9 @@ function makeProps(kind, P) {
     g.add(box(0.9, 0.18, 0.42, MAT.wood, 0, 0.09, 0.42));
   } else if (kind === 'mat') {
     const m = box(0.62, 0.012, 1.9, MAT.mat, P.root.x, 0.006, (P.head.z + P.lFoot.z) / 2); m.castShadow = false; g.add(m);
+  } else if (kind === 'mat-side') {
+    // mat dwars, voor oefeningen op de zij (lichaam langs de x-as)
+    const m = box(1.9, 0.012, 0.62, MAT.mat, (P.head.x + P.lFoot.x) / 2, 0.006, P.root.z); m.castShadow = false; g.add(m);
   } else if (kind === 'line') {
     const m = box(0.05, 0.004, 3, MAT.tape, 0, 0.002, 0.3); m.castShadow = false; g.add(m);
   }
@@ -277,7 +280,7 @@ export async function createPlayer(el, opts = {}) {
     return clip;
   }
   const info = id => CMU[id] || MIXAMO[id] || EX3D[id] || {};
-  const VIEWS = { side: [0.15, 1.05, 3.9], front: [3.9, 1.05, 0.15], quarter: [2.7, 1.25, 2.9] };
+  const VIEWS = { side: [0.15, 1.05, 3.9], front: [3.9, 1.05, 0.15], quarter: [2.7, 1.25, 2.9], high: [3.3, 2.3, 0.6] };
   let cur = null, curId = null, kind = opts.figure || 'man', speed = 1, paused = false, view = null, target = new V(0, 0.8, 0);
   function placeCamera(v) {
     const p = VIEWS[v] || VIEWS.side, z = (curId && info(curId).zoom) || 1;

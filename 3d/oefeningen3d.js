@@ -473,5 +473,66 @@ export const EX3D = {
       return [u, mk({ pos: [-0.012 * w, -0.012 - 0.006 * Math.abs(Math.cos(2 * Math.PI * u)), 0], root: [2, 0, -1.5 * w],
         feet: { l: foot(u, -1), r: foot(u + 0.5, 1) }, lArm: [16 * w, 0, 8], rArm: [-16 * w, 0, -8], lFore: [-68 + 6 * w, 0, 0], rFore: [-68 - 6 * w, 0, 0] })];
     }).concat([[1, null]]).map(([u, p], i, arr) => [u, p || arr[0][1]]);
+  })() },
+  // ---- aanvulling spiergroepen (dec 2026)
+  // zijplank op de rechteronderarm (elleboog onder de schouder), voeten op elkaar op de grond; stil vasthouden, alleen rustig ademen
+  zijplank: { dur: 4, zoom: 1.2, props: ['mat-side'], view: 'front', keys: (() => {
+    const B = br => mk({ root: [0, 0, 74.5], neck: [0, 0, -12], head: [0, 0, -6], spine2: [-br, 0, 0],
+      rArm: [0, 0, -74.5], rFore: [-90, 0, 0], rHand: [0, 0, 0], lArm: [10, 0, 30], lFore: [-60, 0, -110], lHand: [0, 0, 0],
+      sym: { Thigh: [0, 0, -4], Foot: [10, 0, 0] } });
+    return [[0, B(0)], [0.45, B(1)], [1, B(0)]];
+  })() },
+  // rugstrekken op de buik: armen gestrekt boven het hoofd; borst, armen en benen komen tegelijk een stukje los van de mat
+  rugstrek: { dur: 4, props: ['mat'], view: 'side', keys: (() => {
+    const A = (lift, leg) => mk({ root: [90, 0, 0], spine: [-lift * 0.4, 0, 0], spine1: [-lift * 0.4, 0, 0], spine2: [-lift * 0.3, 0, 0], neck: [-14 - lift * 0.2, 0, 0], head: [-6, 0, 0],
+      sym: { Arm: [-172 + lift * 0.4, 0, 14], Fore: [-4, 0, 0], Hand: [0, 0, 0], Thigh: [leg, 0, 4], Calf: [3, 0, 0], Foot: [50, 0, 0] } });
+    return rep(A(0, 0), A(34, 18), 0.15);
+  })() },
+  // op de rechterzij liggen, hoofd op de gestrekte arm (arm ligt op de mat); het bovenste been staat gebogen voor het lichaam, het onderste gestrekte been gaat omhoog
+  binnenbeen: { dur: 3.6, props: ['mat-side'], view: 'high', keys: (() => {
+    const B = up => mk({ root: [0, 0, 90], spine: [0, 0, -6], spine1: [0, 0, -6], neck: [0, 0, 14], head: [0, 0, 12], rArm: [0, 0, -140], rFore: [0, 0, 0],
+      lArm: [-70, 0, -10], lFore: [-20, 0, 0], lHand: [-60, 0, 0], lThigh: [-75, 0, 0], lCalf: [80, 0, 0], rThigh: [0, 0, up], rCalf: [2, 0, 0], rFoot: [10, 0, 0] });
+    return rep(B(0), B(24));
+  })() },
+  // heupbuigerrek staand: grote pas, achterste hiel los; bekken kantelt en schuift naar voren, arm aan de kant van het achterste been omhoog
+  heupbuiger: { dur: 5, view: 'side', floor: false, keys: (() => {
+    const F = { feet: { l: [0, 0.36], r: [0, -0.42, 0.05, 32] } };
+    const a = mk(F, s(HIPS), { pos: [0, -0.06, 0], root: [-2, 0, 0] });
+    const b = mk(F, { pos: [0, -0.12, 0.06], root: [-9, 0, 0], spine: [4, 0, -3], spine1: [2, 0, -3], spine2: [-2, 0, -2], lArm: [10, 0, 30], lFore: [-60, 0, -110], lHand: [0, 0, 0], rArm: [0, 0, -165], rFore: [0, 0, 0] });
+    return rep(a, b, 0.1);
+  })() },
+
+  // billenrek zittend: linkerenkel op de rechterknie (knie naar buiten), met rechte rug voorover buigen; handen op knie en enkel
+  billen: { dur: 5, props: ['chair-seat'], view: 'front', floor: false, keys: (() => {
+    const seat = { pos: [0, -0.385, 0], feet: { r: [-0.03, 0.4], l: [-0.22, 0.36, 0.46, 0, 70] } };
+    const a = mk(seat, { hands: { l: [0.2, 0.62, 0.42], r: [-0.05, 0.6, 0.44], pole: [0.6, -0.2, -1] } });
+    const b = mk(seat, sp(11), { neck: [-14, 0, 0], hands: { l: [0.2, 0.6, 0.47], r: [-0.05, 0.58, 0.48], pole: [0.6, -0.2, -1] } });
+    return rep(a, b, 0.1);
+  })() },
+  // rug draaien zittend: armen gekruist voor de borst, bekken blijft recht op de stoel; rustig naar rechts, even blijven, dan naar links
+  rugdraai: { smooth: true, dur: 8, props: ['chair-seat'], view: 'front', floor: false, keys: loop(...[...Array(24).keys()].map(i => {
+    const u = i / 24, r = Math.max(-1, Math.min(1, 1.35 * Math.sin(2 * Math.PI * u)));
+    return mk({ pos: [0, -0.385, 0], feet: { l: [0.03, 0.4], r: [-0.03, 0.4] }, sym: { Arm: [-30, 0, 12], Fore: [-115, 0, -55], Hand: [0, 0, 0] } }, sp(0, 18 * r, 0), { neck: [0, 14 * r, 0], head: [0, 8 * r, 0] });
+  })) },
+  // binnenbeenrek: wijde stand, voeten iets naar buiten, handen op de bovenbenen; door één knie zakken en naar die kant schuiven, het andere been gestrekt
+  binnenbeenrek: { dur: 6, view: 'front', floor: false, keys: (() => {
+    const w = 0.3, feet = { feet: { l: [w, 0, 0, 0, 14], r: [-w, 0, 0, 0, -14] } };
+    // handen rusten zichtbaar op de voorkant van de bovenbenen, net boven de knieën
+    const at = (dx, low, lean) => mk(feet, { pos: [dx, -low, 0], root: [lean, 0, 0], neck: [-lean * 0.8, 0, 0], spine: [0, 0, -dx * 20], palmDown: 0.6,
+      hands: { l: [w * 0.55 + dx * 0.5 + (dx > 0 ? 0.04 : 0), 0.56 - low * 0.75, 0.2 + (dx > 0 ? 0.05 : 0)], r: [-w * 0.55 + dx * 0.5 - (dx < 0 ? 0.04 : 0), 0.56 - low * 0.75, 0.2 + (dx < 0 ? 0.05 : 0)], pole: [0.9, 0, -0.4] } });
+    return alt(at(0, 0.08, 4), at(0.25, 0.27, 10), at(-0.25, 0.27, 10));
+  })() },
+  // enkels en polsen draaien, zittend: één voet net van de grond maakt cirkels, tegelijk draaien beide handen rondjes; halverwege de andere voet
+  enkelpols: { smooth: true, dur: 8, props: ['chair-seat'], view: 'quarter', floor: false, keys: (() => {
+    const N = 32, keys = [];
+    for (let i = 0; i < N; i++) {
+      const u = i / N, t = 4 * Math.PI * u, left = u < 0.5, c = Math.cos(t), n = Math.sin(t);
+      const lift = Math.min(1, Math.sin(Math.PI * ((u % 0.5) / 0.5)) * 3);
+      const leg = (on) => on ? { Thigh: [-88 - 12 * lift, 0, 6], Calf: [88 - 50 * lift, 0, 0], Foot: [18 * c * lift, 0, 18 * n * lift] } : { Thigh: [-88, 0, 6], Calf: [88, 0, 0], Foot: [0, 0, 0] };
+      const L = leg(left), Rg = leg(!left);
+      keys.push([u, mk({ pos: [0, -0.385, 0], lThigh: L.Thigh, lCalf: L.Calf, lFoot: L.Foot, rThigh: mir(Rg.Thigh), rCalf: mir(Rg.Calf), rFoot: mir(Rg.Foot),
+        sym: { Arm: [-18, 0, 10], Fore: [-72, 0, 0], Hand: [25 * n, 0, 25 * c] } })]);
+    }
+    return keys.concat([[1, keys[0][1]]]);
   })() }
 };

@@ -1,7 +1,7 @@
 /* Fit Thuis service worker: de app werkt ook zonder internet.
    Pagina: eerst netwerk (altijd de nieuwste versie), anders uit de cache.
    Overige bestanden (3D, muziek, three.js, lettertypen): uit de cache en op de achtergrond bijwerken. */
-const CACHE = 'fit-thuis-v4';
+const CACHE = 'fit-thuis-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
